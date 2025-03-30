@@ -1,0 +1,24 @@
+python fish_speech/train.py --config-name text2semantic_finetune \
+    project=h_train_4 \
+    +lora@model.model.lora_config=r_8_alpha_16
+
+
+
+python tools/llama/merge_lora.py \
+    --lora-config r_8_alpha_16 \
+    --base-weight checkpoints/fish-speech-1.5 \
+    --lora-weight results/h_train_4/checkpoints/step_000075100.ckpt \
+    --output checkpoints/fish-speech-h_train_4-75k/
+
+    
+python -m tools.run_webui \
+    --llama-checkpoint-path "checkpoints/fish-speech-h_train_4-75k" \
+    --decoder-checkpoint-path "checkpoints/fish-speech-1.5/firefly-gan-vq-fsq-8x1024-21hz-generator.pth" \
+    --decoder-config-name firefly_gan_vq
+
+
+python -m tools.api_server \
+    --listen 0.0.0.0:8081 \
+    --llama-checkpoint-path "checkpoints/fish-speech-h_train_4-55k" \
+    --decoder-checkpoint-path "checkpoints/fish-speech-1.5/firefly-gan-vq-fsq-8x1024-21hz-generator.pth" \
+    --decoder-config-name firefly_gan_vq

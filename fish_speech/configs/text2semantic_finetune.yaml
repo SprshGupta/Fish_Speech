@@ -5,13 +5,15 @@ defaults:
 project: text2semantic_finetune_dual_ar
 max_length: 4096
 pretrained_ckpt_path: checkpoints/fish-speech-1.5
+# pretrained_ckpt_path: checkpoints/fish-speech-h_train
 
 # Lightning Trainer
 trainer:
   accumulate_grad_batches: 1
   gradient_clip_val: 1.0
   gradient_clip_algorithm: "norm"
-  max_steps: 10000
+  max_steps: -1
+  max_epochs: -1
   precision: bf16-true
   limit_val_batches: 10
   val_check_interval: 100

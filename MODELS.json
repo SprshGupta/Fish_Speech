@@ -1,0 +1,10 @@
+{
+    "V1": {
+        "port": 8080,
+        "llama": "fish-speech-1.5"
+    },
+    "V2": {
+        "port": 8081,
+        "llama": "fish-speech-h_train_4-55k"
+    }
+}

@@ -137,10 +137,12 @@ if __name__ == "__main__":
     # priority: ref_id > [{text, audio},...]
     if idstr is None:
         ref_audios = args.reference_audio
+        print(f"ref audio is {ref_audios}")
         ref_texts = args.reference_text
         if ref_audios is None:
             byte_audios = []
         else:
+            print("ref found")
             byte_audios = [audio_to_bytes(ref_audio) for ref_audio in ref_audios]
         if ref_texts is None:
             ref_texts = []
@@ -184,44 +186,62 @@ if __name__ == "__main__":
         },
     )
 
+    # if response.status_code == 200:
+    #     if args.streaming:
+    #         p = pyaudio.PyAudio()
+    #         audio_format = pyaudio.paInt16  # Assuming 16-bit PCM format
+    #         stream = p.open(
+    #             format=audio_format, channels=args.channels, rate=args.rate, output=False
+    #         )
+
+    #         wf = wave.open(f"{args.output}.wav", "wb")
+    #         wf.setnchannels(args.channels)
+    #         wf.setsampwidth(p.get_sample_size(audio_format))
+    #         wf.setframerate(args.rate)
+
+    #         stream_stopped_flag = False
+
+    #         try:
+    #             for chunk in response.iter_content(chunk_size=1024):
+    #                 if chunk:
+    #                     stream.write(chunk)
+    #                     wf.writeframesraw(chunk)
+    #                 else:
+    #                     if not stream_stopped_flag:
+    #                         stream.stop_stream()
+    #                         stream_stopped_flag = True
+    #         finally:
+    #             stream.close()
+    #             p.terminate()
+    #             wf.close()
+    #     else:
+    #         audio_content = response.content
+    #         audio_path = f"{args.output}.{args.format}"
+    #         with open(audio_path, "wb") as audio_file:
+    #             audio_file.write(audio_content)
+
+    #         audio = AudioSegment.from_file(audio_path, format=args.format)
+    #         if args.play:
+    #             play(audio)
+    #         print(f"Audio has been saved to '{audio_path}'.")
+    # else:
+    #     print(f"Request failed with status code {response.status_code}")
+    #     print(response.json())
     if response.status_code == 200:
-        if args.streaming:
-            p = pyaudio.PyAudio()
-            audio_format = pyaudio.paInt16  # Assuming 16-bit PCM format
-            stream = p.open(
-                format=audio_format, channels=args.channels, rate=args.rate, output=True
-            )
 
-            wf = wave.open(f"{args.output}.wav", "wb")
-            wf.setnchannels(args.channels)
-            wf.setsampwidth(p.get_sample_size(audio_format))
-            wf.setframerate(args.rate)
+        
+        print("we are here")
+        # Save audio content directly to a file
+        audio_content = response.content
+        audio_path = f"{args.output}.{args.format}"
+        with open(audio_path, "wb") as audio_file:
+            audio_file.write(audio_content)
 
-            stream_stopped_flag = False
-
-            try:
-                for chunk in response.iter_content(chunk_size=1024):
-                    if chunk:
-                        stream.write(chunk)
-                        wf.writeframesraw(chunk)
-                    else:
-                        if not stream_stopped_flag:
-                            stream.stop_stream()
-                            stream_stopped_flag = True
-            finally:
-                stream.close()
-                p.terminate()
-                wf.close()
-        else:
-            audio_content = response.content
-            audio_path = f"{args.output}.{args.format}"
-            with open(audio_path, "wb") as audio_file:
-                audio_file.write(audio_content)
-
-            audio = AudioSegment.from_file(audio_path, format=args.format)
-            if args.play:
-                play(audio)
-            print(f"Audio has been saved to '{audio_path}'.")
+        print(f"Audio has been saved to '{audio_path}'.")
     else:
         print(f"Request failed with status code {response.status_code}")
-        print(response.json())
+        try:
+            print(response.json())
+        except Exception as e:
+            print(f"Failed to parse response JSON: {e}")
+
