@@ -31,3 +31,51 @@ asr-label*
 /faster_whisper
 /.gradio
 *log
+
+# ---- Added for this fork ----
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*truststore*
+credentials*.json
+*service-account*.json
+
+# Model weights and training outputs (download them, don't commit them)
+checkpoints/
+results/
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.pt
+*.h5
+
+# Data-prep working folders used by help.ipynb
+stage-data/
+data2/
+
+# Gradio share-tunnel files and runtime outputs
+.gradio/
+outputs/
+audios/output_*.wav
+reference_audio.wav
+
+# Build / OS / IDE / logs
+dist/
+build/
+.DS_Store
+.vscode/
+.idea/
+*.log
